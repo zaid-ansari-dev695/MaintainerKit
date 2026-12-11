@@ -1,0 +1,16 @@
+{
+  "name": "healthy-ts-lib",
+  "version": "1.2.0",
+  "description": "A well-maintained example TypeScript library fixture.",
+  "license": "MIT",
+  "repository": "https://github.com/example/healthy-ts-lib",
+  "bugs": "https://github.com/example/healthy-ts-lib/issues",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  }
+}

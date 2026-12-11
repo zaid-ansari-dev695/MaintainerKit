@@ -1,0 +1,14 @@
+{
+  "name": "@maintainerkit/github-action",
+  "version": "0.1.0",
+  "description": "GitHub Action runner for MaintainerKit.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

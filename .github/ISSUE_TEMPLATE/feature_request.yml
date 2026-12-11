@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose a new check, ecosystem parser, CLI improvement, or integration
+title: 'feat: '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What maintenance, repository hygiene, or release workflow gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior, CLI flags, check ID, or configuration options you envision.
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case
+      description: Which project ecosystems, team sizes, or CI workflows would benefit?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Possible alternatives
+      description: Any existing checks, workarounds, or alternative designs considered.
+    validations:
+      required: false

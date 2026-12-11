@@ -1,0 +1,15 @@
+{
+  "excludePaths": ["examples/**", ".playwright-cli/**"],
+  "enabledChecks": [],
+  "disabledChecks": [],
+  "severityOverrides": {},
+  "scoring": {
+    "failThreshold": 0,
+    "warningThreshold": 70
+  },
+  "ecosystems": {
+    "runPackageAudit": false,
+    "requireLockfile": true,
+    "pinnedActionsMode": "warn-unpinned"
+  }
+}

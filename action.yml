@@ -1,0 +1,64 @@
+name: 'MaintainerKit Repository Health'
+description: 'Inspect repository standards, documentation, workflows, dependencies, and hygiene locally without uploading source code.'
+author: 'MaintainerKit Contributors'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Repository directory path to inspect (relative to GITHUB_WORKSPACE).'
+    required: false
+    default: '.'
+  config:
+    description: 'Optional path to maintainerkit.config.json.'
+    required: false
+    default: ''
+  categories:
+    description: 'Comma-separated check categories to run (documentation,standards,workflows,dependencies,onboarding,security).'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Failure policy: blocking, failures, threshold, or none.'
+    required: false
+    default: 'blocking'
+  fail-threshold:
+    description: 'Minimum overall score (0-100) required when using threshold failure mode.'
+    required: false
+    default: ''
+  warning-threshold:
+    description: 'Emit a GitHub Actions warning annotation when score falls below this threshold.'
+    required: false
+    default: '70'
+  write-summary:
+    description: 'Write a Markdown summary to GITHUB_STEP_SUMMARY.'
+    required: false
+    default: 'true'
+  json-output-path:
+    description: 'Optional relative path inside the repository to write the JSON report.'
+    required: false
+    default: ''
+  run-audit:
+    description: 'Explicitly enable optional local package-manager advisory lookup (e.g. npm audit --ignore-scripts).'
+    required: false
+    default: 'false'
+
+outputs:
+  score:
+    description: 'Overall repository health score (0-100).'
+  passed-count:
+    description: 'Number of passing checks.'
+  warning-count:
+    description: 'Number of warning checks.'
+  failed-count:
+    description: 'Number of failing checks.'
+  skipped-count:
+    description: 'Number of skipped checks.'
+  blocking-count:
+    description: 'Number of blocking failures.'
+  report-path:
+    description: 'Path to written JSON report, if json-output-path was provided.'
+
+runs:
+  using: 'node20'
+  main: 'apps/github-action/dist/index.cjs'

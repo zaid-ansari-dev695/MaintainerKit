@@ -1,0 +1,6 @@
+{
+  "name": "MaintainerKit",
+  "description": "An open-source toolkit that helps developers inspect, improve and maintain software repositories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

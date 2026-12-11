@@ -1,0 +1,10 @@
+dist/
+packages/*/dist/
+apps/*/dist/
+coverage/
+node_modules/
+.playwright-cli/
+examples/
+pnpm-lock.yaml
+bun.lock
+package-lock.json

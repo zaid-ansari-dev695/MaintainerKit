@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+bun.lock
+
+# Build outputs
+dist/
+build/
+packages/*/dist/
+apps/*/dist/
+*.tsbuildinfo
+
+# Coverage & test outputs
+coverage/
+.vitest/
+junit.xml
+
+# Local reports & archives
+*-report.json
+*-report.md
+.maintainerkit-report.json
+*.tgz
+*.zip
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+tmp/
+temp/
+.cache/
+
+# OS & editor caches
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Browser automation artifacts
+.playwright-cli/

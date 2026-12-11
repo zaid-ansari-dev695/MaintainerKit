@@ -1,0 +1,31 @@
+{
+  "excludePaths": ["fixtures/**", "vendor/**", "examples/**"],
+  "enabledChecks": [],
+  "disabledChecks": [],
+  "severityOverrides": {
+    "std.editorconfig.exists": "info",
+    "gh.workflows.pinned-actions": "medium"
+  },
+  "scoring": {
+    "weights": {
+      "documentation": 20,
+      "standards": 20,
+      "workflows": 20,
+      "dependencies": 15,
+      "onboarding": 10,
+      "security": 15
+    },
+    "failThreshold": 0,
+    "warningThreshold": 70
+  },
+  "output": {
+    "format": "terminal",
+    "color": true,
+    "verbose": false
+  },
+  "ecosystems": {
+    "runPackageAudit": false,
+    "requireLockfile": true,
+    "pinnedActionsMode": "warn-unpinned"
+  }
+}

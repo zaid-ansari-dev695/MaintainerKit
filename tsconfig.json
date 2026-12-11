@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./*"],
+      "@maintainerkit/shared": ["./packages/shared/src/index.ts"],
+      "@maintainerkit/config": ["./packages/config/src/index.ts"],
+      "@maintainerkit/core": ["./packages/core/src/index.ts"],
+      "@maintainerkit/checks": ["./packages/checks/src/index.ts"],
+      "@maintainerkit/formatters": ["./packages/formatters/src/index.ts"],
+      "@maintainerkit/cli": ["./apps/cli/src/index.ts"],
+      "@maintainerkit/github-action": ["./apps/github-action/src/index.ts"]
+    },
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "exclude": ["dist", "packages/*/dist", "apps/*/dist", "examples/**"]
+}

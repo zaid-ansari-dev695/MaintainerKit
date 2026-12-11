@@ -1,0 +1,8 @@
+[project]
+name = "minimal-python-app"
+version = "0.2.0"
+description = "Minimal Python CLI example fixture"
+license = "MIT"
+dependencies = [
+  "httpx>=0.27.0"
+]

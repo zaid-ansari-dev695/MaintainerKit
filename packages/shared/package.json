@@ -1,0 +1,27 @@
+{
+  "name": "@maintainerkit/shared",
+  "version": "0.1.0",
+  "description": "Shared types, exit codes, safe filesystem helpers, and redaction utilities for MaintainerKit.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "maintainerkit",
+    "open-source",
+    "repository-health",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
