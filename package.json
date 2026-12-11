@@ -18,7 +18,7 @@
     "build": "node scripts/build-workspaces.mjs && vite build",
     "build:packages": "node scripts/build-workspaces.mjs",
     "preview": "vite preview",
-    "clean": "rm -rf dist packages/*/dist apps/*/dist",
+    "clean": "node -e \"const fs=require('fs'),p=require('path');for(const d of ['dist','packages','apps']){if(d==='dist'){fs.rmSync('dist',{recursive:true,force:true});}else if(fs.existsSync(d)){for(const s of fs.readdirSync(d)){fs.rmSync(p.join(d,s,'dist'),{recursive:true,force:true});}}}\"",
     "test": "vitest run",
     "lint": "eslint eslint.config.mjs scripts && tsc --noEmit -p tsconfig.packages.json && tsc --noEmit",
     "typecheck": "tsc --noEmit -p tsconfig.packages.json && tsc --noEmit",

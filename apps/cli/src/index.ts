@@ -1,5 +1,7 @@
+import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Command, CommanderError } from 'commander';
 import {
   EXIT_CODES,
@@ -465,15 +467,32 @@ export async function runCli(argv: string[], io: CliIo = DEFAULT_IO): Promise<Ex
   }
 }
 
-const isDirectExecution =
-  typeof process !== 'undefined' &&
-  Array.isArray(process.argv) &&
-  Boolean(process.argv[1]) &&
-  (process.argv[1]!.endsWith('apps/cli/src/index.ts') ||
-    process.argv[1]!.endsWith('apps/cli/dist/index.js') ||
-    process.argv[1]!.includes('maintainerkit'));
+function isDirectCliExecution(): boolean {
+  if (typeof process === 'undefined' || !Array.isArray(process.argv) || !process.argv[1]) {
+    return false;
+  }
+  try {
+    const entryPath = fs.realpathSync(process.argv[1]);
+    const selfPath = fs.realpathSync(fileURLToPath(import.meta.url));
+    const matchesSelf =
+      process.platform === 'win32'
+        ? entryPath.toLowerCase() === selfPath.toLowerCase()
+        : entryPath === selfPath;
+    if (matchesSelf) {
+      return true;
+    }
+  } catch {
+    // Fallback to normalized suffix checks when argv[1] cannot be realpath-resolved
+  }
+  const normalizedArg = process.argv[1].replace(/\\/g, '/').toLowerCase();
+  return (
+    normalizedArg.endsWith('/apps/cli/src/index.ts') ||
+    normalizedArg.endsWith('/apps/cli/dist/index.js') ||
+    normalizedArg.endsWith('/maintainerkit')
+  );
+}
 
-if (isDirectExecution && !process.env.VITEST) {
+if (isDirectCliExecution() && !process.env.VITEST) {
   runCli(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });

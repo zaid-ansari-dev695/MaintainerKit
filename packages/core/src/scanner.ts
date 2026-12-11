@@ -193,6 +193,7 @@ export async function scanRepository(
     );
   }
 
+  const toFsKey = (p: string): string => (process.platform === 'win32' ? p.toLowerCase() : p);
   const rootPath = await fsp.realpath(resolvedInput);
   const repositoryName = path.basename(rootPath);
   const gitInfo = await detectGitInfo(rootPath);
@@ -200,7 +201,7 @@ export async function scanRepository(
   const files: ScannedFileEntry[] = [];
   const fileSet = new Set<string>();
   const skippedEntries: SkippedScanEntry[] = [];
-  const visitedRealDirs = new Set<string>([rootPath]);
+  const visitedRealDirs = new Set<string>([toFsKey(rootPath)]);
 
   let ignoredCount = 0;
   let limitsReached = false;
@@ -276,7 +277,8 @@ export async function scanRepository(
           }
           const targetStat = await fsp.stat(realTarget);
           if (targetStat.isDirectory()) {
-            if (visitedRealDirs.has(realTarget)) {
+            const realTargetKey = toFsKey(realTarget);
+            if (visitedRealDirs.has(realTargetKey)) {
               skippedEntries.push({
                 relativePath: relPath,
                 reason: 'symlink-loop',
@@ -284,7 +286,7 @@ export async function scanRepository(
               });
               continue;
             }
-            visitedRealDirs.add(realTarget);
+            visitedRealDirs.add(realTargetKey);
             queue.push(relPath);
             continue;
           }

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   EXIT_CODES,
   MaintainerKitError,
@@ -51,10 +51,13 @@ describe('Scanner & Security Boundaries', () => {
     expect(report.checks.find((c) => c.id === 'std.readme.exists')?.status).toBe('fail');
   });
 
-  it('rejects path traversal and null bytes in resolveContainedPath', async () => {
+  it('rejects path traversal and null bytes in resolveContainedPath while allowing double-dot filenames', async () => {
     const repo = await makeTempDir();
     expect(() => resolveContainedPath(repo, '../etc/passwd')).toThrow(MaintainerKitError);
     expect(() => resolveContainedPath(repo, 'foo\0bar')).toThrow(MaintainerKitError);
+    expect(resolveContainedPath(repo, '..env-check.txt')).toBe(
+      path.resolve(repo, '..env-check.txt'),
+    );
     try {
       resolveContainedPath(repo, '../../outside');
     } catch (err) {
@@ -76,8 +79,12 @@ describe('Scanner & Security Boundaries', () => {
     await fsp.mkdir(sub);
 
     try {
-      await fsp.symlink(path.join(outside, 'secret.txt'), path.join(repo, 'escape.txt'));
-      await fsp.symlink(repo, path.join(sub, 'loop'));
+      await fsp.symlink(path.join(outside, 'secret.txt'), path.join(repo, 'escape.txt'), 'file');
+      try {
+        await fsp.symlink(repo, path.join(sub, 'loop'), 'dir');
+      } catch {
+        await fsp.symlink(repo, path.join(sub, 'loop'), 'junction');
+      }
     } catch {
       // Symlink creation may require privileges on some Windows setups
       return;
@@ -125,7 +132,7 @@ describe('Scanner & Security Boundaries', () => {
     );
     await fsp.writeFile(
       path.join(repo, 'config.ts'),
-      `export const aws = "${syntheticAws}";\nexport const gh = "${syntheticGh}";\n`,
+      `export const aws = "${syntheticAws}";\r\nexport const gh = "${syntheticGh}";\r\n`,
       'utf8',
     );
 
@@ -167,27 +174,46 @@ describe('Scanner & Security Boundaries', () => {
   });
 
   it('handles permission errors safely when unreadable files exist', async () => {
-    if (typeof process.getuid === 'function' && process.getuid() === 0) {
-      // Root bypasses chmod 000 on Linux containers; verify safeReadTextFile error handling directly
-      const repo = await makeTempDir();
-      const res = await safeReadTextFile(repo, 'does-not-exist.txt');
-      expect(res.content).toBeNull();
-      expect(res.skippedReason).toBe('not-found');
-      return;
+    const repo = await makeTempDir();
+    const targetFile = path.join(repo, 'restricted.txt');
+    await fsp.writeFile(targetFile, 'secret', 'utf8');
+
+    // Verify safeReadTextFile maps EACCES and EPERM consistently on every OS (including Windows and root containers)
+    const readSpy = vi.spyOn(fsp, 'readFile');
+    try {
+      readSpy.mockRejectedValueOnce(
+        Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' }),
+      );
+      const eaccesRes = await safeReadTextFile(repo, 'restricted.txt');
+      expect(eaccesRes.content).toBeNull();
+      expect(eaccesRes.skippedReason).toBe('permission-denied');
+
+      readSpy.mockRejectedValueOnce(
+        Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' }),
+      );
+      const epermRes = await safeReadTextFile(repo, 'restricted.txt');
+      expect(epermRes.content).toBeNull();
+      expect(epermRes.skippedReason).toBe('permission-denied');
+    } finally {
+      readSpy.mockRestore();
     }
 
-    const repo = await makeTempDir();
-    const restricted = path.join(repo, 'restricted.txt');
-    await fsp.writeFile(restricted, 'secret', 'utf8');
-    await fsp.chmod(restricted, 0o000);
+    const missingRes = await safeReadTextFile(repo, 'does-not-exist.txt');
+    expect(missingRes.content).toBeNull();
+    expect(missingRes.skippedReason).toBe('not-found');
 
-    try {
-      const res = await safeReadTextFile(repo, 'restricted.txt');
-      expect(res.content).toBeNull();
-      expect(res.skippedReason).toBe('permission-denied');
-    } finally {
-      await fsp.chmod(restricted, 0o600);
-      expect(fs.existsSync(restricted)).toBe(true);
+    // Also test real POSIX chmod 0o000 when running as a non-root POSIX user
+    const isRootPosix = typeof process.getuid === 'function' && process.getuid() === 0;
+    if (process.platform !== 'win32' && !isRootPosix) {
+      await fsp.chmod(targetFile, 0o000);
+      try {
+        const res = await safeReadTextFile(repo, 'restricted.txt');
+        expect(res.content).toBeNull();
+        expect(res.skippedReason).toBe('permission-denied');
+      } finally {
+        await fsp.chmod(targetFile, 0o600);
+        expect(fs.existsSync(targetFile)).toBe(true);
+      }
     }
   });
 });

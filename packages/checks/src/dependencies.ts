@@ -237,10 +237,12 @@ export const dependencyChecks: CheckDefinition[] = [
       }
 
       try {
-        const output = execFileSync('npm', ['audit', '--json', '--ignore-scripts'], {
+        const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+        const output = execFileSync(npmBin, ['audit', '--json', '--ignore-scripts'], {
           cwd: scan.rootPath,
           encoding: 'utf8',
           stdio: ['ignore', 'pipe', 'pipe'],
+          shell: process.platform === 'win32',
           timeout: 15000,
         });
         const parsed = JSON.parse(output) as {

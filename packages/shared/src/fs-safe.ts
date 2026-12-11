@@ -10,11 +10,15 @@ export function normalizeRelativePath(inputPath: string): string {
 export function isPathInside(parentDir: string, candidatePath: string): boolean {
   const resolvedParent = path.resolve(parentDir);
   const resolvedCandidate = path.resolve(candidatePath);
-  if (resolvedCandidate === resolvedParent) {
+  const isEqual =
+    process.platform === 'win32'
+      ? resolvedCandidate.toLowerCase() === resolvedParent.toLowerCase()
+      : resolvedCandidate === resolvedParent;
+  if (isEqual) {
     return true;
   }
   const rel = path.relative(resolvedParent, resolvedCandidate);
-  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
 export function resolveContainedPath(rootDir: string, targetPath: string): string {

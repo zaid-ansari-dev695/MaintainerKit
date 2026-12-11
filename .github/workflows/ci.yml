@@ -53,4 +53,6 @@ jobs:
         run: npm run build
 
       - name: Smoke test compiled CLI
-        run: node ./apps/cli/dist/index.js --version && node ./apps/cli/dist/index.js scan --path examples/healthy-ts-lib --no-color
+        run: |
+          node ./apps/cli/dist/index.js --version
+          node ./apps/cli/dist/index.js scan --path examples/healthy-ts-lib --no-color

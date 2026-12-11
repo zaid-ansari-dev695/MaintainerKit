@@ -113,7 +113,7 @@ export const secretChecks: CheckDefinition[] = [
         if (!content) continue;
         filesInspected++;
 
-        const lines = content.split('\n');
+        const lines = content.split(/\r?\n/);
         for (let idx = 0; idx < lines.length; idx++) {
           const line = lines[idx]!;
           if (line.length > 2000) continue; // skip minified lines
